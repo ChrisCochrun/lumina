@@ -3,8 +3,23 @@
 #+CATEGORY: dev
 
 
-* TODO [#B] [ready-for-agent] Live service operator workspace
-See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org][spec]]. Improve the operator workspace with clear live/preview status, concise slide metadata, safe live-item editing, blackout controls, and confirmed OBS scene status.
+* TODO [#B] [ready-for-agent] Live and preview awareness
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Live and Preview Awareness][spec]]. Make live output and preview status explicit and informative in row and grid views.
+
+* TODO [#B] [ready-for-agent] Safe service navigation and direct take live
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Safe Service Navigation and Direct Take Live][spec]]. Support safe preview browsing and deliberate jumps without rewriting the service plan.
+
+* TODO [#B] [ready-for-agent] Safe editing and apply to live
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Safe Editing and Apply to Live][spec]]. Save future-item edits normally and require explicit application of saved changes to the live item.
+
+* TODO [#B] [ready-for-agent] Presentation controls while editing
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Presentation Controls While Editing][spec]]. Keep compact controls for the live presentation available in editors without shortcut collisions.
+
+* TODO [#B] [ready-for-agent] Lumina-only blackout
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Lumina-only Blackout][spec]]. Add a persistent Lumina-only blackout and explicit Show output behavior.
+
+* TODO [#B] [ready-for-agent] Read-only OBS active scene awareness
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Read-only OBS Active Scene Awareness][spec]]. Show only confirmed current OBS scene status without adding scene controls.
 
 * TODO [#A] Better architecture for using text style that map to FDSM text styles
 I need to make some types that translate between shadows and outlines and other things to turn into FDSM styles. It'll refactor a lot of things and end up giving me easier types to work with in the UI too.

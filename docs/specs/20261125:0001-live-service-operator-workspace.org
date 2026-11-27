@@ -1,94 +1,242 @@
-#+TITLE: Live Service Operator Workspace
+#+TITLE: Live Service Operator Workspace — Delivery Specs
 #+DATE: 2026-11-25
 #+FILETAGS: :ready-for-agent:
 
-* Problem Statement
+These focused specs decompose the live service operator workspace into independently implementable changes. They preserve the existing row/grid navigation model and the architectural constraint recorded in [[file:../adr/20261125:0001-live-service-operator-workspace.org][Live Service Operator Workspace ADR]].
 
-Operators who use Lumina only occasionally need to run a service under changing conditions without relying on technical knowledge or remembering hidden workflows. A worship leader may change song order, or a pastor may skip a service section. Meanwhile the operator needs to keep slides moving, make quick corrections, avoid accidentally changing what the audience sees, and understand the live presentation and OBS scene from Lumina.
+* Live and Preview Awareness
 
-The workspace already has a flexible layout and continuous slide preview row/grid. The feature should improve operator awareness and safe control while preserving this established navigation model.
+** Problem Statement
+Occasional operators need to know which item and slide are on the audience-facing output, and which content they are only inspecting. Adjacent slides can belong to different service items, and the existing previews do not consistently provide enough context to identify a slide without opening it.
 
-* Solution
+** Solution
+Make the live item and slide persistently distinguishable from the selected preview, using clear indicators that do not rely on color alone. Keep the current row and grid layouts, identify item boundaries, and add concise, content-appropriate identifying details to slide previews.
 
-Improve the existing main workspace for Sunday-only, non-technical operators. Keep live status visible while they inspect other content; make previews informative but concise; allow direct jumps when the service deviates from its plan; and make editing changes to the live item explicitly applicable, without adding that extra step to other items.
-
-Reuse the existing editors, with compact presentation controls that always operate the live presentation. Add a Lumina-only blackout, an explicit way to show output again, and read-only awareness of OBS's confirmed active scene. Preserve the existing row/grid and OBS integration behavior.
-
-* User Stories
-
-1. As an occasional operator, I want the workspace to make the live item and live slide obvious, so that I know what the audience currently sees.
+** User Stories
+1. As an occasional operator, I want the live item and live slide to be obvious, so that I know what the audience currently sees.
 2. As an operator, I want live output clearly distinguished from the selected preview, so that inspecting content does not make me think it is already on screen.
 3. As an operator, I want the live/preview distinction not to rely on color alone, so that it remains understandable in varied viewing conditions.
 4. As an operator, I want to retain the existing continuous slide row and configurable grid, so that I can use the navigation style I already know.
 5. As an operator, I want upcoming slide previews to identify their item boundaries, so that slides from adjacent songs or service items are not confused.
 6. As an operator, I want concise metadata appropriate to each content type, so that I can identify a slide without cluttering the workspace.
-7. As an operator, I want song previews to identify their section (for example, Verse 2 or Chorus), so that I can find the intended part quickly.
+7. As an operator, I want song previews to identify their section, such as Verse 2 or Chorus, so that I can find the intended part quickly.
 8. As an operator, I want video previews to show duration, so that I can understand the media item at a glance.
 9. As an operator, I want scripture previews to show their passage reference, so that I can identify the reading.
 10. As an operator, I want other previews to show a useful title or short identifying excerpt, so that unfamiliar content remains findable.
-11. As an operator, I want to jump directly to a later service item when the service order changes, so that I can follow the people leading the service without first editing the plan.
-12. As an operator, I want inspecting another service item not to interrupt live output, so that I can prepare or verify upcoming content safely.
-13. As an operator, I want selecting slides within the live song to retain its existing immediate-navigation behavior, so that I can move quickly between verses and choruses.
-14. As an operator, I want a jump to leave the service plan unchanged, so that an unexpected live deviation does not silently reorder the planned service or mark skipped items complete.
-15. As an operator, I want to edit a future item with its existing editor, so that I can correct content without learning a second editing workflow.
-16. As an operator, I want compact presentation controls available in editors during a live service, so that I can keep the presentation moving while making a correction.
-17. As an operator editing a future item, I want those presentation controls to continue operating the live item, so that I cannot accidentally present the item merely because I am editing it.
-18. As an operator, I want editor text entry not to trigger presentation shortcuts, so that typing corrections cannot accidentally advance or change slides.
-19. As an operator, I want changes to non-live items to take effect through normal save behavior, so that fixing future content does not require an unnecessary Apply to live step.
-20. As an operator, I want saved changes to the live item held back until I explicitly apply them, so that mistakes are not automatically shown to the audience.
-21. As an operator, I want unsaved edits visually distinguished from saved but unapplied live changes, so that I know what remains to be saved or applied.
-22. As an operator, I want live-item protection determined at save time, so that an item becoming live while its editor is open is protected from subsequent saved edits.
-23. As an operator, I want changes saved before an item becomes live included when it is taken live, so that content I already corrected does not require redundant approval.
-24. As an operator, I want unfinished unsaved edits excluded when taking an item live, so that work in progress is not silently published.
-25. As an operator, I want applying corrections to preserve the current slide or song section where possible, so that the audience experiences no unnecessary jump or restart.
-26. As an operator, I want an edited current slide updated in place when I apply changes, so that corrections feel invisible to the audience.
-27. As an operator, I want applying a structural edit that removes the current slide to require an explicit replacement choice, so that Lumina does not surprise me by choosing a new position.
-28. As an operator, I want the current output preserved until I choose a replacement after such a structural edit, so that the audience is not shown an arbitrary slide.
-29. As an operator, I want to black out Lumina's presentation without changing OBS scenes, so that I can temporarily clear the projected presentation while OBS behavior remains unchanged.
-30. As an operator, I want blackout to remain active while I edit, save, or apply corrections, so that those actions do not unexpectedly reveal content.
-31. As an operator, I want applied corrections to update the content underneath blackout, so that showing output later reveals the corrected slide.
-32. As an operator, I want a Show output action that reveals the current slide without advancing, so that I can end blackout and resume exactly where I intend.
-33. As an operator, I want intentional presentation navigation to end blackout and show the resulting content, so that I can resume by advancing, going back, or deliberately taking a slide live.
-34. As an operator, I want browsing and editing not to end blackout, so that inspecting content cannot accidentally reveal it.
-35. As an operator, I want blackout state and the content ready to be revealed clearly indicated, so that I know what the audience will see when I resume.
-36. As an operator, I want the confirmed active OBS scene name visible in Lumina, so that I do not need OBS open just to identify the scene.
-37. As an operator, I want OBS status to show disconnected or unavailable when confirmation is absent, so that stale scene information is not mistaken for current state.
-38. As an operator, I want OBS scene switching behavior to remain as it is, so that adding awareness does not unexpectedly change our existing production workflow.
-39. As an operator, I want service status kept focused on live item/slide, blackout, unapplied live changes, upcoming slide sequence, and OBS scene status, so that useful information does not become a distracting dashboard.
+11. As an operator, I want status to focus on the live item/slide, upcoming sequence, blackout, unapplied live changes, and OBS scene status, so that the workspace is useful without becoming a distracting dashboard.
 
-* Implementation Decisions
+** Implementation Decisions
+- Keep the existing flexible main workspace, continuous slide row, and configurable grid; do not add a redundant next-item panel.
+- Keep live status visible independently of the selected preview. Use explicit live and preview indicators that do not depend on color alone.
+- Retain current item separators initially. Compact item headings may be considered if evaluation shows the separators are insufficient; redesigning item boundaries is not required.
+- Attach concise, type-specific information to previews: song section, video duration, scripture reference, or a useful title/short excerpt for other content. Avoid dense or repetitive metadata.
+- Treat this as operator awareness and presentation of existing service content; do not introduce a general service analytics dashboard.
 
-- Preserve the existing flexible main workspace and continuous slide row/grid. Do not add a redundant next-item panel; upcoming content is already present in the slide sequence.
-- Keep live status visible independently of the selected preview. Provide explicit live and preview indicators that do not depend on color alone.
-- Keep current item separators initially. Compact item headings may be considered if evaluation in row and grid views shows the separators are insufficient; redesigning boundaries is not required.
-- Attach concise type-specific information to slide previews: song section, video duration, scripture reference, or a useful title/short excerpt for other content. Avoid dense or repetitive metadata.
-- Preserve existing navigation semantics: selecting within the live song presents that slide immediately; inspecting another service item does not interrupt output; taking another item live is deliberate. Direct jumps do not rewrite the service plan or mark skipped items complete.
-- Reuse the existing editors initially. Add consistent compact controls for live item/slide identification, previous/next navigation, blackout or Show output as appropriate, and return to the main presentation workspace. These controls always address the live presentation, not the item being edited.
-- Ensure editor text input does not trigger presentation shortcuts. Consider a separate quick-edit experience only if the existing editors prove too cumbersome in actual use.
-- Saving non-live item edits uses normal save behavior and makes those changes available when the item is next presented. Saving edits to the currently live item does not automatically alter live output; an explicit Apply to live is required. Which item is live at save time determines whether this protection applies, not which item was live when the editor opened.
-- Taking an item live includes its saved edits. Do not silently include unfinished unsaved edits. Keep unsaved edits distinct from saved, unapplied live changes in the UI.
-- Applying live changes preserves the current slide/section where possible. If the current slide is removed or its replacement is ambiguous, do not guess or jump to the first slide; preserve output until the operator chooses a replacement.
-- Blackout is solid black over Lumina's presentation only. It must not command an OBS scene change or stop audio. Editing, saving, and applying changes never dismiss blackout. Applying updates content underneath blackout.
-- Show output reveals the current slide without advancing. Intentional presentation navigation (previous, next, or deliberately taking a slide live) ends blackout and shows the resulting content. Browsing and editing do not. Make blackout state and ready-to-reveal content apparent.
-- Preserve the existing relationship between Lumina's projector presentation and what OBS receives. Add only read-only active-scene awareness based on confirmed OBS state, with explicit unavailable/disconnected status; do not add scene control or a live video preview.
-- Defer service timers, estimated finish times, and broader service metrics.
+** Testing Decisions
+- Test through the existing main workspace at the highest available user-facing seam. Assert externally visible status and preview information, not widget internals.
+- Verify live and selected-preview identification, non-color distinction, item boundaries, and concise content metadata in both row and grid modes.
+- No prior UI test conventions or comparable tests have been established. Inspect the existing main-workspace test setup during implementation and follow its conventions; add no new seam unless necessary.
 
-* Testing Decisions
+** Out of Scope
+- Replacing the row/grid navigation model.
+- Adding a redundant next-item panel, service timers, estimated finish times, or broader service analytics.
+- Reworking all preview or service-item presentation beyond the identifying details specified here.
 
-- Test the feature through the existing main workspace as one high-level operator workflow seam. Verify externally visible behavior rather than internal widgets, types, or implementation details.
-- Cover the key workflow paths: inspect/edit a future item while advancing the live item; save an edit to the live item and verify output remains unchanged until apply; preserve position on apply; blackout, edit/apply underneath, and Show output; navigate while blacked out; handle removal of the live slide without an automatic jump; and reflect unavailable OBS status without stale scene claims.
-- Also verify preview labels/boundaries in both row and grid layouts and distinguish live from preview without color alone.
-- No prior UI test conventions or comparable tests have been established for this spec. During implementation, inspect the existing main-workspace test setup and follow its conventions; prefer the highest existing integration seam and add no new test seam unless necessary.
+** Further Notes
+This spec describes the operator experience, not a claim that every content kind already exposes all desired metadata. Verify available domain data during implementation; omit unavailable details rather than inventing them.
 
-* Out of Scope
+* Safe Service Navigation and Direct Take Live
 
-- Recovery from application crashes or general device failure.
-- Reordering or rewriting the service plan automatically when the operator jumps to a different item; explicit plan editing is separate.
-- A separate broadcast output, Lumina-driven OBS blackout, new OBS scene controls, or OBS live video preview.
-- Replacing the existing row/grid navigation model.
-- A second dedicated quick-edit system unless later usability evaluation demonstrates that reuse of existing editors is inadequate.
-- Service timers, estimated completion times, or a general service analytics dashboard.
+** Problem Statement
+A live service can depart from its planned order. Operators need to inspect future content and jump to the item that is actually needed without accidentally changing the audience output or rewriting the service plan.
 
-* Further Notes
+** Solution
+Preserve existing slide navigation within the live item, and distinguish preview selection from deliberate activation of another service item. Allow an operator to deliberately take a selected item/slide live. Inspection of a different item remains non-disruptive; a direct jump changes presentation position only and does not reorder the service or mark skipped content complete.
 
-This spec records the agreed operator experience, not a claim about existing implementation capability or a prescribed technical architecture. The existing editors, live content application/version behavior, slide identity through structural edits, and OBS confirmation/status mechanisms need verification during implementation. See the related decision in [[file:../adr/20261125:0001-live-service-operator-workspace.org][Live Service Operator Workspace ADR]].
+** User Stories
+1. As an operator, I want to jump directly to a later service item when the service order changes, so that I can follow the people leading the service without first editing the plan.
+2. As an operator, I want inspecting another service item not to interrupt live output, so that I can prepare or verify upcoming content safely.
+3. As an operator, I want selecting slides within the live song to retain its existing immediate-navigation behavior, so that I can move quickly between verses and choruses.
+4. As an operator, I want a deliberate action to take a different item or slide live, so that preview browsing cannot accidentally change audience output.
+5. As an operator, I want a direct jump to leave the service plan unchanged, so that an unexpected live deviation does not silently reorder planned content.
+6. As an operator, I want skipped items not to be marked complete merely because I jumped ahead, so that the service plan remains an accurate plan rather than an inferred history.
+7. As an operator, I want presentation navigation to continue working when I inspect or edit future content, so that preparing content does not take control away from the live service.
+
+** Implementation Decisions
+- Preserve the existing distinction between selecting a preview and activating a slide, making the deliberate take-live action clear in the workspace.
+- Selecting a slide within the current live song continues to present that slide immediately.
+- Inspecting an item other than the live item changes preview/selection only. Taking that item live is an explicit action.
+- A direct jump updates the live presentation position without reordering service items or recording skipped items as complete.
+- Presentation controls always target the live position, never whichever item happens to be selected for preview or open in an editor.
+
+** Testing Decisions
+- Test at the main workspace/presenter interaction seam, observing audience-facing live position and service ordering.
+- Cover selecting another item's preview without changing live output; selecting a slide in the live song and confirming its immediate behavior; deliberately taking a different slide/item live; and verifying that the service order and skipped-item state are unchanged.
+- Exercise both next/previous and direct selection where the existing interaction supports them. Test observable outcomes rather than internal indices or message variants.
+- Follow existing workspace test conventions; do not add a lower-level test seam unless the current integration seam cannot express these behaviors.
+
+** Out of Scope
+- Automatic service-plan reordering or completion tracking.
+- Changing the established row/grid preview model.
+- Editing service plan semantics beyond ensuring that a live jump does not mutate the plan.
+
+** Further Notes
+This work is related to Live and Preview Awareness, which specifies how the selected preview and live output are distinguished. The existing presenter already tracks current and selected item/slide positions; confirm their behavior and align the user-facing interaction with those semantics.
+
+* Safe Editing and Apply to Live
+
+** Problem Statement
+An operator may need to correct a future item or the item currently being shown. Applying every edit immediately risks exposing mistakes; requiring an extra apply step for every item would add unnecessary friction. Structural edits can also remove the slide currently on screen, making an automatic replacement surprising.
+
+** Solution
+Reuse the existing editors. Non-live item edits follow normal save behavior. Edits saved to the currently live item remain unapplied to audience output until the operator explicitly chooses Apply to live. Make unsaved edits distinct from saved-but-unapplied live changes. Applying should preserve the current slide/section when possible; if that slide no longer has an unambiguous replacement, preserve output until the operator chooses one.
+
+** User Stories
+1. As an operator, I want to edit a future item with its existing editor, so that I can correct content without learning a second editing workflow.
+2. As an operator, I want changes to non-live items to take effect through normal save behavior, so that fixing future content does not require an unnecessary Apply to live step.
+3. As an operator, I want saved changes to the live item held back until I explicitly apply them, so that mistakes are not automatically shown to the audience.
+4. As an operator, I want unsaved edits visually distinguished from saved but unapplied live changes, so that I know what remains to be saved or applied.
+5. As an operator, I want live-item protection determined at save time, so that an item becoming live while its editor is open is protected from subsequent saved edits.
+6. As an operator, I want changes saved before an item becomes live included when it is taken live, so that content I already corrected does not require redundant approval.
+7. As an operator, I want unfinished unsaved edits excluded when taking an item live, so that work in progress is not silently published.
+8. As an operator, I want applying corrections to preserve the current slide or song section where possible, so that the audience experiences no unnecessary jump or restart.
+9. As an operator, I want an edited current slide updated in place when I apply changes, so that corrections feel invisible to the audience.
+10. As an operator, I want applying a structural edit that removes the current slide to require an explicit replacement choice, so that Lumina does not surprise me by choosing a new position.
+11. As an operator, I want current output preserved until I choose a replacement after such a structural edit, so that the audience is not shown an arbitrary slide.
+12. As an operator, I want saved corrections to a future item included when it is deliberately taken live, so that the live item reflects the saved version without an extra apply step.
+
+** Implementation Decisions
+- Reuse existing editors initially; do not create a second editing system unless later usability evaluation shows the existing editors are inadequate.
+- Determine whether edits are protected by checking which item is live at save time, not which item was live when the editor was opened.
+- A save to a non-live item follows normal behavior and makes the saved version available when that item is next presented.
+- A save to the live item updates saved content but does not automatically alter live output. An explicit Apply to live transfers the saved change to the presentation.
+- Taking an item live includes its saved edits, but never silently includes unfinished unsaved editor state.
+- Applying changes preserves the current slide/section where identity allows. If the current slide is removed or its replacement is ambiguous, retain current output and require an explicit replacement choice; do not jump to the first slide.
+- Keep the unsaved-edit state distinct from the saved-but-unapplied live-change state in the operator interface.
+
+** Testing Decisions
+- Test an end-to-end editor/save/live workflow at the highest existing workspace seam. Assert saved content and audience-visible content separately.
+- Cover normal saves for non-live items; save to a live item and confirm output remains unchanged until Apply to live; apply without an unnecessary position change; inclusion of saved changes when an item becomes live; exclusion of unsaved changes; and live-item status changing while an editor is open.
+- Cover applying edits that retain the current slide and edits that remove or ambiguously replace it; verify output is preserved until the operator chooses a replacement.
+- Verify that unsaved and saved-but-unapplied states are distinguishable. Follow existing main-workspace/editor test conventions and avoid tests coupled to editor implementation details.
+
+** Out of Scope
+- A replacement quick-edit system.
+- General crash recovery or device-failure recovery.
+- Automatically choosing a new slide when the current slide is removed or its identity is ambiguous.
+
+** Further Notes
+The existing editors, live content application/version behavior, and slide identity through structural edits need verification. This spec records expected behavior rather than prescribing a particular storage or versioning architecture. The policy follows the [[file:../adr/20261125:0001-live-service-operator-workspace.org][Live Service Operator Workspace ADR]].
+
+* Presentation Controls While Editing
+
+** Problem Statement
+During a live service, operators may need to edit an item while continuing to move the audience-facing presentation. Switching away from the editor to navigate adds friction, and controls or keyboard shortcuts can be unsafe if they operate on the item being edited or respond to text entry.
+
+** Solution
+Add compact, consistent presentation controls to existing editors. Controls always operate on the live presentation, identify the live item/slide, provide previous/next navigation and the relevant blackout/Show output action, and let the operator return to the main presentation workspace. Prevent text entry in editors from triggering presentation shortcuts.
+
+** User Stories
+1. As an operator, I want compact presentation controls available in editors during a live service, so that I can keep the presentation moving while making a correction.
+2. As an operator editing a future item, I want those controls to continue operating the live item, so that I cannot accidentally present the item merely because I am editing it.
+3. As an operator, I want to identify the live item and slide from the editor, so that I can confirm which content the controls affect.
+4. As an operator, I want previous and next navigation available while editing, so that I can continue the service without leaving the editor.
+5. As an operator, I want the appropriate blackout or Show output control available while editing, so that I can manage Lumina output without leaving the correction workflow.
+6. As an operator, I want a clear way to return to the main presentation workspace, so that I can resume broader service operation easily.
+7. As an operator, I want editor text entry not to trigger presentation shortcuts, so that typing corrections cannot accidentally advance or change slides.
+8. As an operator, I want editor controls not to present the item being edited unless I deliberately take that item live, so that editing and presenting remain separate actions.
+
+** Implementation Decisions
+- Reuse existing song, video, image, and presentation editors initially.
+- Provide a compact and consistent control set for live item/slide identification, previous/next navigation, blackout or Show output as appropriate, and return to the main workspace.
+- Route all such controls to the live presentation state, never to the edited or previewed item by implication.
+- Ensure keyboard event handling does not route presentation shortcuts while the operator is entering text in an editor. Existing editor and search focus behavior should remain usable.
+- A separate quick-edit experience is not part of this change; consider one only if evaluation establishes that existing editors are too cumbersome.
+
+** Testing Decisions
+- Test through the existing application/editor workflow: open an editor for a future item, use each presentation control, and verify the live item changes while the edited item does not become live implicitly.
+- Verify text entry and editor focus do not activate presentation shortcuts, while controls work when intentionally invoked.
+- Verify return-to-workspace behavior and that the controls identify the current live item/slide. Assert externally visible behavior, not the editor control tree.
+- Follow existing editor and main-workspace test conventions; prefer their highest shared integration seam.
+
+** Out of Scope
+- Replacing existing editors with a new quick-edit interface.
+- A new keyboard shortcut customization system.
+- Editor features unrelated to keeping live presentation controls safe and accessible.
+
+** Further Notes
+This spec depends on Safe Service Navigation and Direct Take Live for the rule that controls target live state, and on Lumina-only Blackout for the blackout/Show output control behavior.
+
+* Lumina-only Blackout
+
+** Problem Statement
+Operators sometimes need to temporarily clear Lumina's projected presentation without changing OBS scenes or losing their place in the service. They also need to prepare or apply corrections while the output stays black, and to know what will appear when output resumes.
+
+** Solution
+Provide a solid-black overlay over Lumina's presentation only. Blackout remains active during browsing, editing, saving, and applying changes. Show output reveals the current content without advancing; intentional presentation navigation ends blackout and shows the resulting content. Make blackout and the content ready to reveal apparent to the operator.
+
+** User Stories
+1. As an operator, I want to black out Lumina's presentation without changing OBS scenes, so that I can temporarily clear the projection while OBS behavior remains unchanged.
+2. As an operator, I want blackout to remain active while I edit, save, or apply corrections, so that those actions do not unexpectedly reveal content.
+3. As an operator, I want applied corrections to update the content underneath blackout, so that showing output later reveals the corrected slide.
+4. As an operator, I want a Show output action that reveals the current slide without advancing, so that I can end blackout and resume exactly where I intend.
+5. As an operator, I want intentional presentation navigation to end blackout and show the resulting content, so that I can resume by advancing, going back, or deliberately taking a slide live.
+6. As an operator, I want browsing and editing not to end blackout, so that inspecting content cannot accidentally reveal it.
+7. As an operator, I want blackout state and the content ready to be revealed clearly indicated, so that I know what the audience will see when I resume.
+8. As an operator, I want blackout not to stop audio or alter the OBS scene, so that other production behavior remains unchanged.
+
+** Implementation Decisions
+- Blackout is a solid black layer over Lumina's presentation output only. It must not issue an OBS scene change or stop audio.
+- Editing, saving, and applying corrections update content underneath blackout but do not dismiss it.
+- Show output clears blackout without advancing or otherwise changing the current live position.
+- Intentional presentation navigation—previous, next, or deliberately taking a slide live—clears blackout and shows the resulting content.
+- Browsing, preview selection, and editing are not intentional presentation actions and must not clear blackout.
+- Make blackout state and the current content ready to reveal visible to the operator.
+
+** Testing Decisions
+- Test the presentation-output workflow through the existing presenter/application seam. Verify the visible output and live position, not overlay implementation details.
+- Cover blackout without OBS scene changes or audio interruption; editing/applying while blacked out; Show output revealing the same position; next/previous/direct take-live dismissing blackout; and browsing/editing not dismissing it.
+- Verify the operator can tell that blackout is active and identify the content that will be shown. Reuse the main-workspace workflow test seam where possible.
+
+** Out of Scope
+- Lumina-driven OBS scene changes or OBS blackout commands.
+- Stopping or muting audio as a side effect of blackout.
+- Any separate broadcast output system.
+
+** Further Notes
+Blackout operates on Lumina's audience-facing output, not on the workspace's ability to preview or edit content. Coordinate with Safe Editing and Apply to Live so saved changes can be applied underneath blackout.
+
+* Read-only OBS Active Scene Awareness
+
+** Problem Statement
+Operators who use OBS need to know its confirmed active scene without leaving Lumina. Scene information that is stale or unconfirmed can be misleading, and adding awareness must not silently change the existing scene-switching workflow.
+
+** Solution
+Show the confirmed active OBS scene name in Lumina and clearly show disconnected or unavailable status whenever a current confirmation is absent. Keep the feature read-only: existing OBS scene actions and the relationship between Lumina's projector presentation and OBS remain unchanged.
+
+** User Stories
+1. As an operator, I want the confirmed active OBS scene name visible in Lumina, so that I do not need OBS open just to identify the scene.
+2. As an operator, I want OBS status to show disconnected or unavailable when confirmation is absent, so that stale scene information is not mistaken for current state.
+3. As an operator, I want a previous scene name cleared or marked stale when OBS confirmation is lost, so that Lumina never presents old information as confirmed current state.
+4. As an operator, I want OBS scene switching behavior to remain as it is, so that adding awareness does not unexpectedly change our production workflow.
+5. As an operator, I want Lumina's projector output and existing OBS integration relationship preserved, so that scene awareness does not imply a new output path.
+
+** Implementation Decisions
+- Add read-only active-scene awareness based only on confirmed OBS state, with explicit disconnected/unavailable status when no current confirmation exists.
+- Do not add scene control, automatic scene changes, or an OBS live video preview as part of this feature.
+- Preserve the existing relationship between Lumina's projector presentation and what OBS receives, and preserve existing OBS scene-switching behavior.
+- Do not display a stale scene name as if it were current after disconnection or failed confirmation.
+
+** Testing Decisions
+- Test the user-facing OBS status behavior at the existing application/presenter integration seam, using confirmed, unavailable, and disconnected outcomes.
+- Verify a confirmed active scene is shown; loss/failure of confirmation is communicated and cannot leave a stale name represented as current; reconnecting with confirmation shows the current scene.
+- Verify awareness itself does not issue scene changes or alter the existing scene action behavior. Assert observable status and integration behavior rather than polling implementation details.
+- Follow existing main-workspace test conventions and avoid introducing an OBS-specific lower seam unless the existing integration seam cannot reliably simulate connection outcomes.
+
+** Out of Scope
+- New OBS scene controls or changes to existing scene-switching actions.
+- An OBS live video preview.
+- A separate broadcast output or changes to how Lumina's presentation reaches OBS.
+
+** Further Notes
+The existing OBS client refreshes the current program scene periodically and existing per-slide OBS actions can switch scenes. Verify how refresh failures and connection loss are surfaced so the new status cannot claim stale confirmation. This feature is read-only and does not replace existing OBS integration.
