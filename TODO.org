@@ -3,23 +3,298 @@
 #+CATEGORY: dev
 
 
-* TODO [#B] [ready-for-agent] Live and preview awareness
-See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Live and Preview Awareness][spec]]. Make live output and preview status explicit and informative in row and grid views.
+* TODO [#A] [ready-for-agent] Separate workspace preview selection from live output
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Live and Preview Awareness][spec]].
 
-* TODO [#B] [ready-for-agent] Safe service navigation and direct take live
-See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Safe Service Navigation and Direct Take Live][spec]]. Support safe preview browsing and deliberate jumps without rewriting the service plan.
+*What to build:* The workspace stops conflating "what I am looking at" with "what the audience sees". Selecting a slide that belongs to an item other than the live item changes only the workspace selection and what the main preview pane shows; audience output and the live position are untouched. Selecting a slide inside the current live item keeps today's immediate presentation behaviour, so quick verse/chorus movement still works. The main preview states in words which item/slide is live and which is selected.
 
-* TODO [#B] [ready-for-agent] Safe editing and apply to live
-See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Safe Editing and Apply to Live][spec]]. Save future-item edits normally and require explicit application of saved changes to the live item.
+*Blocked by:* None (can start immediately).
 
-* TODO [#B] [ready-for-agent] Presentation controls while editing
-See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Presentation Controls While Editing][spec]]. Keep compact controls for the live presentation available in editors without shortcut collisions.
+- [ ] Selecting a slide in a non-live item changes only the workspace preview and selection.
+- [ ] Audience output and live position are unchanged while browsing another item.
+- [ ] Selecting a slide inside the live item still presents it immediately.
+- [ ] The main preview names the live item/slide and the selected item/slide using text, not colour alone.
+- [ ] Existing row, grid, prev/next and keyboard behaviour still works.
 
-* TODO [#B] [ready-for-agent] Lumina-only blackout
-See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Lumina-only Blackout][spec]]. Add a persistent Lumina-only blackout and explicit Show output behavior.
+* TODO [#B] [ready-for-agent] Mark live and selected slides in row and grid previews
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Live and Preview Awareness][spec]].
 
-* TODO [#B] [ready-for-agent] Read-only OBS active scene awareness
-See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Read-only OBS Active Scene Awareness][spec]]. Show only confirmed current OBS scene status without adding scene controls.
+*What to build:* Every slide preview in the continuous row and in the configurable grid shows whether it is live, merely selected, or neither. The distinction must survive without colour: a marker such as a badge, icon, or border weight sits alongside the existing accent/hover styling. Live status stays visible regardless of what is selected.
+
+*Blocked by:* "Separate workspace preview selection from live output".
+
+- [ ] Row mode shows live, selected, and neither states distinctly.
+- [ ] Grid mode shows the same three states distinctly.
+- [ ] Live versus selected remains distinguishable with colour removed.
+- [ ] Hover styling and existing separators are not lost.
+
+* TODO [#B] [ready-for-agent] Identify item boundaries in continuous row and grid previews
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Live and Preview Awareness][spec]].
+
+*What to build:* Slides from adjacent songs or service items cannot be confused. Keep the existing item separators and add a compact item label so a slide is identifiable even when it is not the first slide of its item, in both row and grid presentation.
+
+*Blocked by:* "Mark live and selected slides in row and grid previews".
+
+- [ ] Each preview indicates which service item it belongs to, including continuation slides.
+- [ ] Existing item separators are retained.
+- [ ] Labels stay compact and do not crowd out the slide image in either mode.
+
+* TODO [#B] [ready-for-agent] Show song section names on song slide previews
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Live and Preview Awareness][spec]].
+
+*What to build:* A song preview identifies its section, such as "Verse 2" or "Chorus". Today a song's verse order is expanded into slides and the section name is discarded during that expansion, so this ticket first carries the section name from the verse order into each generated slide, then surfaces it on the preview. Keep the slide change minimal and defaulted so existing saved services still load.
+
+*Blocked by:* "Mark live and selected slides in row and grid previews".
+
+- [ ] Song slides generated from a verse order retain their section name.
+- [ ] Song previews show the section name in row and grid modes.
+- [ ] Slides with no known section show no misleading label.
+- [ ] Previously saved services still load.
+
+* TODO [#B] [ready-for-agent] Show type-specific identifying metadata on previews
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Live and Preview Awareness][spec]].
+
+*What to build:* Concise, content-appropriate detail on previews: video previews show duration; scripture-style content shows its passage reference; other content shows a useful title or short identifying excerpt. Verify what the domain actually exposes and omit unavailable details rather than inventing them. One restrained line per preview.
+
+*Blocked by:* "Mark live and selected slides in row and grid previews".
+
+- [ ] Video previews show a duration.
+- [ ] Scripture/content previews show a passage reference or short identifying excerpt.
+- [ ] Remaining previews show a title or excerpt sufficient to identify them.
+- [ ] Details unavailable in the domain are omitted, not fabricated.
+- [ ] Metadata stays to one concise line per preview.
+
+* TODO [#B] [ready-for-agent] Add a focused live status strip
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Live and Preview Awareness][spec]].
+
+*What to build:* One restrained status area answering what an operator actually asks mid-service: which item/slide is live, what is coming next, whether blackout is on, whether the live item has saved changes not yet applied, and the confirmed OBS scene. Nothing else.
+
+*Blocked by:* "Separate workspace preview selection from live output", "Hold saved edits to the live item until Apply to live", "Add a Lumina-only blackout over presentation output", "Show the confirmed active OBS scene".
+
+- [ ] Live item and slide are stated.
+- [ ] The upcoming sequence is stated concisely.
+- [ ] Blackout state appears when active.
+- [ ] Unapplied live-item changes appear when present.
+- [ ] Confirmed OBS scene appears, or an explicit unavailable/disconnected status.
+- [ ] No timers, estimates, or broader service analytics are added.
+
+* TODO [#A] [ready-for-agent] Deliberately take a previewed item or slide live
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Safe Service Navigation and Direct Take Live][spec]].
+
+*What to build:* Inspecting a different item never changes the audience output; taking it live is an explicit action the operator chooses. The action is offered clearly in the workspace for the current selection, updates the live presentation to that item/slide, and is the only way a non-live item starts presenting.
+
+*Blocked by:* "Separate workspace preview selection from live output".
+
+- [ ] A deliberate action takes the selected item/slide live.
+- [ ] Preview browsing alone never changes the audience output.
+- [ ] The action is discoverable and clearly labelled as taking live.
+- [ ] Taking a non-live item live presents that item's selected slide.
+
+* TODO [#B] [ready-for-agent] Keep presentation navigation targeting the live position while inspecting
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Safe Service Navigation and Direct Take Live][spec]].
+
+*What to build:* Prev/next, keyboard navigation, and take-live always act on the live presentation, never on whichever item is selected for preview or open in an editor. Preparing future content must not take control away from the live service.
+
+*Blocked by:* "Deliberately take a previewed item or slide live".
+
+- [ ] Prev/next move from the live position while another item is selected.
+- [ ] Keyboard navigation behaves the same way.
+- [ ] Inspection of a future item never becomes the target of presentation controls.
+- [ ] Both next/previous and direct selection work where the interaction supports them.
+
+* TODO [#B] [ready-for-agent] Direct jumps leave the service plan unchanged
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Safe Service Navigation and Direct Take Live][spec]].
+
+*What to build:* Jumping directly to a later item changes presentation position only. Service item order stays as planned, jumped-over items are not marked complete or skipped, and nothing about the plan is rewritten to match the deviation.
+
+*Blocked by:* "Deliberately take a previewed item or slide live".
+
+- [ ] Jumping to a later item leaves service order unchanged.
+- [ ] Skipped items are not recorded as complete or skipped.
+- [ ] Saving after a jump stores the same plan as before the jump.
+- [ ] The live position after a jump matches the item/slide the operator chose.
+
+* TODO [#B] [ready-for-agent] Save edits to non-live items normally
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Safe Editing and Apply to Live][spec]].
+
+*What to build:* Editing a future item uses its existing editor and ordinary save behaviour, with no apply step. The saved content reaches the service item and the library so that presenting that item later shows the corrected version.
+
+*Blocked by:* "Separate workspace preview selection from live output".
+
+- [ ] A future item is editable with its existing editor.
+- [ ] Saving a non-live item requires no additional apply action.
+- [ ] The saved version is what is presented when that item is next taken live.
+- [ ] Audience output is unaffected while the non-live item is edited and saved.
+
+* TODO [#A] [ready-for-agent] Hold saved edits to the live item until Apply to live
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Safe Editing and Apply to Live][spec]].
+
+*What to build:* Saving changes to the currently live item updates saved content but does not alter audience output; an explicit Apply to live transfers the saved change to the presentation. Protection is decided by which item is live at save time, not which item was live when the editor opened, so an item becoming live mid-edit is protected from later saves. Taking an item live includes its saved edits and never includes unfinished unsaved editor state.
+
+*Blocked by:* "Deliberately take a previewed item or slide live".
+
+- [ ] Saving an edit to the live item leaves audience output unchanged.
+- [ ] Apply to live transfers the saved change to the presentation.
+- [ ] Protection is decided at save time when the live item changes mid-edit.
+- [ ] Saved edits are included when an item is taken live.
+- [ ] Unsaved editor state is never published by taking an item live.
+
+* TODO [#B] [ready-for-agent] Distinguish unsaved edits from saved-but-unapplied live changes
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Safe Editing and Apply to Live][spec]].
+
+*What to build:* The operator can tell apart work not yet saved from saved corrections to the live item that have not been applied to the audience. Both states are visible in the editor and workspace so it is clear what remains to be saved or applied.
+
+*Blocked by:* "Hold saved edits to the live item until Apply to live".
+
+- [ ] Unsaved changes and saved-but-unapplied changes look different.
+- [ ] It is clear which of the two states an edited item is in.
+- [ ] Applying changes clears the unapplied indicator.
+- [ ] The distinction is available without opening a second dialog.
+
+* TODO [#B] [ready-for-agent] Apply to live preserves the current slide or section
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Safe Editing and Apply to Live][spec]].
+
+*What to build:* Applying saved corrections keeps the audience where they are. An edited current slide is updated in place; a correction inside the current song keeps the current section. No unnecessary jump or restart.
+
+*Blocked by:* "Hold saved edits to the live item until Apply to live".
+
+- [ ] Applying an edit to the current slide updates it in place with no visible jump.
+- [ ] Applying an edit elsewhere in the live song keeps the current section.
+- [ ] Video/audio playback position is not restarted unnecessarily.
+- [ ] The live position after apply matches the position before apply where identity allows.
+
+* TODO [#B] [ready-for-agent] Require a replacement choice when the live slide disappears
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Safe Editing and Apply to Live][spec]].
+
+*What to build:* When an applied structural edit removes the live slide or leaves its replacement ambiguous, Lumina keeps the current output and asks the operator to choose. It never jumps to the first slide or picks one for them.
+
+*Blocked by:* "Hold saved edits to the live item until Apply to live", "Apply to live preserves the current slide or section".
+
+- [ ] Applying an edit that removes the live slide keeps the current output.
+- [ ] The operator is offered an explicit replacement choice instead of an automatic one.
+- [ ] Choosing a replacement updates the live position to that choice.
+- [ ] No state is lost while the choice is pending.
+
+* TODO [#B] [ready-for-agent] Prevent editor text entry from triggering presentation shortcuts
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Presentation Controls While Editing][spec]].
+
+*What to build:* Typing inside an editor never advances, retreats, blackouts, or otherwise changes the presentation. Presentation shortcuts remain available when focus is not in a text field, and existing editor and search focus behaviour stays usable.
+
+*Blocked by:* None (can start immediately).
+
+- [ ] Typing characters that are presentation shortcuts does not change the live position.
+- [ ] Typing space and arrow keys in a text field edits text only.
+- [ ] Presentation shortcuts still work when no text field has focus.
+- [ ] Search and editor focus behaviour is unaffected.
+
+* TODO [#B] [ready-for-agent] Add live presentation controls to editors
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Presentation Controls While Editing][spec]].
+
+*What to build:* A compact, consistent control strip available in the song, video, image, and presentation editors during a live service: it identifies the live item/slide, offers previous/next navigation, and returns to the main presentation workspace. Every control acts on the live presentation, never on the item being edited.
+
+*Blocked by:* "Separate workspace preview selection from live output", "Deliberately take a previewed item or slide live", "Prevent editor text entry from triggering presentation shortcuts".
+
+- [ ] The strip appears in each existing editor.
+- [ ] It states which item/slide is live.
+- [ ] Previous and next move the live presentation.
+- [ ] There is a clear way back to the main workspace.
+- [ ] Editing a future item and using the controls never presents the edited item.
+
+* TODO [#B] [ready-for-agent] Add blackout and Show output control to editors
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Presentation Controls While Editing][spec]].
+
+*What to build:* The editor control strip carries the blackout / Show output action appropriate to the current state, so output can be managed without leaving a correction workflow. The control targets Lumina's presentation output only.
+
+*Blocked by:* "Add live presentation controls to editors", "Add a Lumina-only blackout over presentation output".
+
+- [ ] A blackout action is reachable from an editor during a live service.
+- [ ] A Show output action is reachable while blacked out.
+- [ ] Using either does not change the OBS scene or stop audio.
+- [ ] The editor remains open and usable after using the control.
+
+* TODO [#A] [ready-for-agent] Add a Lumina-only blackout over presentation output
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Lumina-only Blackout][spec]].
+
+*What to build:* A solid black layer over Lumina's presentation output only. It does not issue an OBS scene change and does not stop or mute audio, and the operator can see that blackout is active and which content is ready to be revealed.
+
+*Blocked by:* None (can start immediately).
+
+- [ ] Blackout clears Lumina's projected output to solid black.
+- [ ] No OBS scene change is issued and audio keeps playing.
+- [ ] The live position is retained while blacked out.
+- [ ] The operator can see blackout is active and identify the content that would be shown.
+
+* TODO [#B] [ready-for-agent] Keep blackout active through editing, saving and applying
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Lumina-only Blackout][spec]].
+
+*What to build:* Editing, saving, and applying corrections update content underneath the blackout but never dismiss it. After applying while blacked out, showing output reveals the corrected content.
+
+*Blocked by:* "Add a Lumina-only blackout over presentation output", "Hold saved edits to the live item until Apply to live".
+
+- [ ] Opening an editor while blacked out does not reveal output.
+- [ ] Saving while blacked out does not reveal output.
+- [ ] Applying corrections while blacked out updates the content underneath and stays black.
+- [ ] Showing output afterwards reveals the corrected content.
+
+* TODO [#B] [ready-for-agent] Reveal output without advancing
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Lumina-only Blackout][spec]].
+
+*What to build:* A Show output action clears blackout and reveals exactly the current live content, without advancing or otherwise changing the live position.
+
+*Blocked by:* "Add a Lumina-only blackout over presentation output".
+
+- [ ] Show output clears blackout.
+- [ ] The revealed content is the current live slide, not the next one.
+- [ ] The live position is unchanged by revealing.
+- [ ] Show output is available wherever blackout can be toggled.
+
+* TODO [#B] [ready-for-agent] Dismiss blackout only on intentional presentation navigation
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Lumina-only Blackout][spec]].
+
+*What to build:* Previous, next, and deliberately taking a slide live end blackout and show the resulting content. Browsing, preview selection, and editing are not presentation actions: they must not reveal output.
+
+*Blocked by:* "Add a Lumina-only blackout over presentation output", "Deliberately take a previewed item or slide live".
+
+- [ ] Next and previous slide dismiss blackout and show the new content.
+- [ ] Taking a slide live dismisses blackout and shows it.
+- [ ] Preview browsing and selection do not dismiss blackout.
+- [ ] Editing does not dismiss blackout.
+
+* TODO [#A] [ready-for-agent] Show the confirmed active OBS scene
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Read-only OBS Active Scene Awareness][spec]].
+
+*What to build:* The confirmed active OBS scene name is visible in Lumina from confirmed OBS state only, so the operator does not need OBS open to identify the scene. Verify how current program-scene confirmation is obtained today and obtain a genuinely current confirmation rather than a one-off listing.
+
+*Blocked by:* None (can start immediately).
+
+- [ ] A confirmed active scene name is displayed.
+- [ ] The name comes from confirmed OBS state, not cached state.
+- [ ] Display works in the main workspace without an editor open.
+- [ ] No scene controls or automatic scene changes are added.
+
+* TODO [#B] [ready-for-agent] Report OBS scene status as disconnected or unavailable without confirmation
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Read-only OBS Active Scene Awareness][spec]].
+
+*What to build:* When OBS confirmation is absent, failed, or lost, Lumina shows disconnected or unavailable status and clears or marks the previous scene name stale so it is never presented as current. Reconnecting with confirmation shows the current scene again.
+
+*Blocked by:* "Show the confirmed active OBS scene".
+
+- [ ] Disconnected and unavailable states are explicit.
+- [ ] A stale scene name is never shown as confirmed current state.
+- [ ] Reconnecting with confirmation shows the current scene.
+- [ ] Failures refresh without leaving a stale name behind.
+
+* TODO [#C] [ready-for-agent] Verify OBS scene awareness stays read-only
+See [[file:docs/specs/20261125:0001-live-service-operator-workspace.org::*Read-only OBS Active Scene Awareness][spec]].
+
+*What to build:* Guard the constraint that scene awareness only observes. Existing per-slide scene actions and manual scene switching behave exactly as before, and Lumina's projector-to-OBS relationship is unchanged by adding awareness.
+
+*Blocked by:* "Show the confirmed active OBS scene".
+
+- [ ] Awareness issues no scene change requests.
+- [ ] Existing slide scene actions still switch scenes as before.
+- [ ] Presentation output still reaches OBS the same way.
+- [ ] No OBS live video preview was introduced.
 
 * TODO [#A] Better architecture for using text style that map to FDSM text styles
 I need to make some types that translate between shadows and outlines and other things to turn into FDSM styles. It'll refactor a lot of things and end up giving me easier types to work with in the UI too.
