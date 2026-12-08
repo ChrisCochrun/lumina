@@ -175,8 +175,8 @@ impl VideoManager {
                 if let Some(pair) = &mut self.current_video {
                     pair.preview.set_muted(true);
                     pair.preview.set_paused(false);
-                    pair.presentation.set_muted(false);
-                    pair.presentation.set_paused(false);
+                    pair.presentation.set_muted(true);
+                    pair.presentation.set_paused(true);
                 }
             }
             VideoLocation::Next => {

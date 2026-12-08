@@ -247,17 +247,21 @@ impl Presenter {
             Message::VideoPipelineFinished((video_location, video_pair)) => {
                 let path = video_pair.path.clone();
                 debug!(?path, ?self.current_slide.id, background = ?self.current_slide.background(), "The current slide and path");
-                self.video_manager
-                    .set_new_video(&video_location, video_pair);
-                debug!(?path, ?self.current_slide.id, background = ?self.current_slide.background(), "The current slide and path");
                 if matches!(video_location, VideoLocation::Current)
                     && path == self.current_slide.background.path
                 {
+                    self.video_manager
+                        .set_new_video(&video_location, video_pair);
+                    debug!(?path, ?self.current_slide.id, background = ?self.current_slide.background(), "The current slide and path");
+
                     self.video_manager.activate(
                         self.current_slide.video_loop,
                         None,
                         None,
                     );
+                } else if !matches!(video_location, VideoLocation::Current) {
+                    self.video_manager
+                        .set_new_video(&video_location, video_pair);
                 }
             }
             Message::UpdateObsScenes(scenes) => {
