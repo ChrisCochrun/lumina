@@ -238,6 +238,7 @@ impl Presenter {
                 }
             }
             Message::VideoMute(mute) => {
+                debug!("muting in message");
                 self.video_manager.mute(mute);
             }
             Message::RemovePendingVideoPipeline(path) => {
@@ -245,8 +246,10 @@ impl Presenter {
             }
             Message::VideoPipelineFinished((video_location, video_pair)) => {
                 let path = video_pair.path.clone();
+                debug!(?path, ?self.current_slide.id, background = ?self.current_slide.background(), "The current slide and path");
                 self.video_manager
                     .set_new_video(&video_location, video_pair);
+                debug!(?path, ?self.current_slide.id, background = ?self.current_slide.background(), "The current slide and path");
                 if matches!(video_location, VideoLocation::Current)
                     && path == self.current_slide.background.path
                 {
@@ -365,11 +368,39 @@ impl Presenter {
                 // }
             }
             Message::StartVideo => {
+                debug!(
+                    muted = self
+                        .video_manager
+                        .current_video
+                        .as_ref()
+                        .is_some_and(|pair| pair.presentation.muted())
+                );
                 self.video_manager
                     .activate(self.current_slide.video_loop, None, None);
+                debug!(
+                    muted = self
+                        .video_manager
+                        .current_video
+                        .as_ref()
+                        .is_some_and(|pair| pair.presentation.muted())
+                );
             }
             Message::PlayPauseVideo => {
+                debug!(
+                    muted = self
+                        .video_manager
+                        .current_video
+                        .as_ref()
+                        .is_some_and(|pair| pair.presentation.muted())
+                );
                 self.video_manager.pause(!self.video_manager.paused);
+                debug!(
+                    muted = self
+                        .video_manager
+                        .current_video
+                        .as_ref()
+                        .is_some_and(|pair| pair.presentation.muted())
+                );
             }
             Message::LoadedService => {
                 self.current_item_index = 0;
@@ -447,7 +478,7 @@ impl Presenter {
                 self.hovered_slide = None;
                 self.hovered_point = None;
             }
-            Message::None => debug!("Presenter Message::None"),
+            Message::None => (),
             Message::Error(error) => {
                 error!(error);
             }
@@ -1107,8 +1138,22 @@ impl Presenter {
             })
             .flatten()
         {
+            debug!(
+                muted = self
+                    .video_manager
+                    .current_video
+                    .as_ref()
+                    .is_some_and(|pair| pair.presentation.muted())
+            );
             let position = video.start_time.unwrap_or(0.0) as f64;
             self.video_manager.seek(position);
+            debug!(
+                muted = self
+                    .video_manager
+                    .current_video
+                    .as_ref()
+                    .is_some_and(|pair| pair.presentation.muted())
+            );
         }
         tasks.push(focus_target(
             self.scroll_id.clone(),

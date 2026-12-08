@@ -56,12 +56,21 @@ pub enum VideoLocation {
 impl VideoManager {
     pub fn activate(&mut self, looping: bool, paused: Option<bool>, mute: Option<bool>) {
         if let Some(pair) = &mut self.current_video {
+            let paused = paused.unwrap_or(false);
+            let mute = mute.unwrap_or(false);
+            debug!(
+                path = %pair.path.display(),
+                paused,
+                mute,
+                "activating video"
+            );
+
             pair.preview.set_looping(looping);
             pair.presentation.set_looping(looping);
             pair.preview.set_muted(true);
-            pair.presentation.set_muted(mute.unwrap_or(false));
-            pair.preview.set_paused(paused.unwrap_or(false));
-            pair.presentation.set_paused(paused.unwrap_or(false));
+            pair.presentation.set_muted(mute);
+            pair.preview.set_paused(paused);
+            pair.presentation.set_paused(paused);
         }
         if let Some(current) = &self.current_video {
             log_video_state("current", &current.presentation);
@@ -232,10 +241,21 @@ fn load_video(path: PathBuf, slide_id: SlideId) -> Result<VideoPair> {
 
 fn log_video_state(label: &str, video: &iced_video_player::Video) {
     let pipeline = video.pipeline();
+    let main_mute = video.muted();
 
     let (result, current, pending) = pipeline.state(gst::ClockTime::ZERO);
+    let path = pipeline.path_string();
 
-    debug!(label, ?current, ?pending, ?result);
+    debug!(
+        label,
+        ?current,
+        ?pending,
+        ?result,
+        ?path,
+        main_mute,
+        mute = pipeline.property::<bool>("mute"),
+        "video pipeline state"
+    );
 }
 
 pub fn create_video(url: &Url, settings: &VideoSettings) -> Result<Video> {
