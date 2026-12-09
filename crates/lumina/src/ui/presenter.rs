@@ -6,9 +6,13 @@ use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
 use cosmic::cosmic_theme::Spacing;
+use cosmic::cosmic_theme::palette::color_difference::Wcag21RelativeContrast;
+use cosmic::cosmic_theme::palette::rgb::Rgb;
+use cosmic::cosmic_theme::palette::{Alpha, WithAlpha};
 use cosmic::iced::alignment::{Horizontal, Vertical};
 use cosmic::iced::core::text::{Alignment, Ellipsize, EllipsizeHeightLimit};
 use cosmic::iced::widget::scrollable::{Direction, Scrollbar};
+use cosmic::iced::widget::stack;
 use cosmic::iced::{
     Animation, Background, Border, Color, ContentFit, Length, Point, Shadow, Vector,
 };
@@ -31,6 +35,7 @@ use crate::core::kinds::ServiceItemKind;
 use crate::core::service_items::ServiceItem;
 use crate::core::slide::{Slide, SlideId};
 use crate::core::slide_actions::{self, ObsAction};
+use crate::core::songs::VerseName;
 use crate::ui::gst_video::{VideoLocation, VideoManager, VideoPair};
 use crate::ui::image_loader::ImageLoader;
 use crate::ui::scroll_operations::{self, focus_target};
@@ -631,8 +636,11 @@ impl Presenter {
             fdsm_context: Arc::clone(&self.fdsm_context),
             prewarm_texts: None,
         };
-        let slide_element =
-            widgets::slide::slide(slide, None, None, None::<Element<Message>>, settings);
+        let slide_element: Element<Message> = stack!(
+            widgets::slide::slide(slide, None, None, None::<Element<Message>>, settings),
+            metadata_label(slide_index, &item.kind)
+        )
+        .into();
         let slide_height = self.preview_size;
         let slide_width = self.preview_size * 16.0 / 9.0;
 
@@ -1230,6 +1238,112 @@ impl Presenter {
         }
         None
     }
+}
+
+fn metadata_label<'a>(
+    slide_index: usize,
+    kind: &'a ServiceItemKind,
+) -> Element<'a, Message> {
+    fn container_builder(
+        color: Alpha<Rgb, f32>,
+        text_color: Alpha<Rgb, f32>,
+        element: Element<Message>,
+    ) -> Container<'_, Message, Theme> {
+        element
+            .apply(container)
+            .style(move |theme| {
+                let background = Some(Background::Color(color.into()));
+                container::Style {
+                    background,
+                    text_color: Some(text_color.into()),
+                    ..Default::default()
+                }
+            })
+            .padding(theme::active().cosmic().space_xxs())
+    }
+    let label = match kind {
+        ServiceItemKind::Video(video) => {
+            let total_time = if let Some(start) = video.start_time
+                && let Some(end) = video.end_time
+            {
+                end - start
+            } else {
+                0.0
+            };
+            let color = theme::active().cosmic().palette.bright_red;
+            let text_color = theme::active()
+                .cosmic()
+                .text_tint
+                .map_or(Rgb::new(0.0, 0.0, 0.0), |color| color.into());
+            container_builder(
+                color,
+                text_color.with_alpha(1.0),
+                text::caption(total_time.to_string()).into(),
+            )
+        }
+        ServiceItemKind::Song(song) => {
+            let Some(verse_name) = song.verses.as_ref().and_then(|verses| {
+                verses
+                    .iter()
+                    .filter_map(|verse| song.get_lyric(verse).map(|lyric| (lyric, verse)))
+                    .map(|(lyric, verse)| {
+                        let lyrics = lyric
+                            .split("\n\n")
+                            .map(std::string::ToString::to_string)
+                            .collect::<Vec<String>>();
+                        let mut verses = Vec::new();
+                        for _ in lyrics {
+                            verses.push(verse.clone());
+                        }
+                        verses
+                    })
+                    .flatten()
+                    .collect::<Vec<VerseName>>()
+                    .get(slide_index)
+                    .cloned()
+            }) else {
+                return space().apply(container).into();
+            };
+            let label = text::caption(verse_name.get_name());
+            let color = match verse_name {
+                crate::core::songs::VerseName::Verse { .. } => {
+                    theme::active().cosmic().palette.accent_blue
+                }
+                crate::core::songs::VerseName::Chorus { .. } => {
+                    theme::active().cosmic().palette.accent_green
+                }
+                crate::core::songs::VerseName::PreChorus { .. }
+                | crate::core::songs::VerseName::PostChorus { .. } => {
+                    theme::active().cosmic().palette.accent_pink
+                }
+                crate::core::songs::VerseName::Bridge { .. } => {
+                    theme::active().cosmic().palette.accent_yellow
+                }
+                crate::core::songs::VerseName::Intro { .. }
+                | crate::core::songs::VerseName::Outro { .. }
+                | crate::core::songs::VerseName::Instrumental { .. } => {
+                    theme::active().cosmic().palette.accent_orange
+                }
+                crate::core::songs::VerseName::Other { .. }
+                | crate::core::songs::VerseName::Blank => {
+                    theme::active().cosmic().palette.accent_purple
+                }
+            };
+            let text_color = theme::active()
+                .cosmic()
+                .text_tint
+                .map_or(Rgb::new(0.0, 0.0, 0.0), |color| color.into());
+            container_builder(color.into(), text_color.with_alpha(1.0), label.into())
+        }
+        ServiceItemKind::Image(image) => space().apply(container),
+        ServiceItemKind::Presentation(presentation) => space().apply(container),
+        ServiceItemKind::Content(slide) => space().apply(container),
+    };
+    label
+        .apply(container)
+        .align_top(Length::Fill)
+        .align_right(Length::Fill)
+        .into()
 }
 
 #[cfg(test)]
