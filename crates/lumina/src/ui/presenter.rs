@@ -39,6 +39,7 @@ use crate::core::songs::VerseName;
 use crate::ui::gst_video::{VideoLocation, VideoManager, VideoPair};
 use crate::ui::image_loader::ImageLoader;
 use crate::ui::scroll_operations::{self, focus_target};
+use crate::ui::video_editor::format_time;
 use crate::ui::widgets::slide::AnimationState;
 use crate::ui::widgets::{self, slide::slide};
 use crate::{BackgroundKind, ViewMode};
@@ -1263,9 +1264,8 @@ fn metadata_label<'a>(
     }
     let label = match kind {
         ServiceItemKind::Video(video) => {
-            let total_time = if let Some(start) = video.start_time
-                && let Some(end) = video.end_time
-            {
+            let start = video.start_time.unwrap_or(0.0);
+            let total_time = if let Some(end) = video.end_time {
                 end - start
             } else {
                 0.0
@@ -1278,7 +1278,7 @@ fn metadata_label<'a>(
             container_builder(
                 color,
                 text_color.with_alpha(1.0),
-                text::caption(total_time.to_string()).into(),
+                text::caption(format_time(total_time as f64)).into(),
             )
         }
         ServiceItemKind::Song(song) => {

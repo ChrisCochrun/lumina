@@ -456,7 +456,7 @@ fn spinner<'a>(
         .into()
 }
 
-fn format_time(seconds: f64) -> String {
+pub fn format_time(seconds: f64) -> String {
     let total = if seconds.is_finite() && seconds > 0.0 {
         seconds.floor() as u64
     } else {

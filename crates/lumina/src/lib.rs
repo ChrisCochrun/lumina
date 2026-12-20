@@ -335,6 +335,7 @@ enum Message {
     SetGeniusToken(String),
     InsertBackgroundImage((iced::core::image::Allocation, usize)),
     InsertThumbnail((iced::core::image::Allocation, usize)),
+    InsertVideoMetadata((Handle, Option<Duration>, usize)),
     ClearFooterMsg,
     SavingReport,
     ContextPoint(Point),
@@ -1651,6 +1652,44 @@ impl cosmic::Application for App {
                     ));
                 }
 
+                if matches!(item.kind, ServiceItemKind::Video(_))
+                    && let Some(path) = item
+                        .slides
+                        .first()
+                        .filter(|slide| slide.background.kind == BackgroundKind::Video)
+                        .map(|slide| slide.background.path.clone())
+                {
+                    let item_index = index;
+                    let task = cosmic::Task::future(async move {
+                        let file_name = path.file_name().expect("hope").to_string_lossy();
+                        let mut output =
+                            dirs::cache_dir().expect("Should have on every platform");
+                        output.push("lumina");
+                        output.push("video_thumbnails");
+                        if !output.exists()
+                            && let Err(e) = std::fs::create_dir_all(&output)
+                        {
+                            error!("{e}");
+                        }
+                        output.push(file_name.to_string());
+                        debug!(?output);
+
+                        match gst_video::video_data(&path, &mut output) {
+                            Ok((handle, duration)) => (handle, Some(duration)),
+                            Err(e) => {
+                                error!("{e}");
+                                (Handle::from_path(path), None)
+                            }
+                        }
+                    })
+                    .map(move |(handle, duration)| {
+                        cosmic::Action::App(Message::InsertVideoMetadata((
+                            handle, duration, item_index,
+                        )))
+                    });
+                    tasks.push(task);
+                }
+
                 Arc::make_mut(&mut self.service).insert(index, item.clone());
                 self.service_drag_zones
                     .resize_with(self.service.len() + 1, Id::unique);
@@ -1685,9 +1724,6 @@ impl cosmic::Application for App {
                 } else if matches!(first_slide.background.kind, BackgroundKind::Video) {
                     tasks.push(
                         cosmic::Task::future(async move {
-                            let url =
-                                url::Url::from_file_path(&path).expect("Should be here");
-
                             let file_name =
                                 path.file_name().expect("hope").to_string_lossy();
                             let mut output =
@@ -1702,7 +1738,7 @@ impl cosmic::Application for App {
                             output.push(file_name.to_string());
                             debug!(?output);
 
-                            match gst_video::thumbnail(&url, &mut output) {
+                            match gst_video::thumbnail_from_path(&path, &mut output) {
                                 Ok(handle) => handle,
                                 Err(e) => {
                                     error!("{e}");
@@ -1847,20 +1883,15 @@ impl cosmic::Application for App {
                         },
                     ));
                 }
-                if matches!(
-                    item.kind,
-                    ServiceItemKind::Song(_) | ServiceItemKind::Video(_)
-                ) && let Some(path) = item
-                    .slides
-                    .first()
-                    .filter(|slide| slide.background.kind == BackgroundKind::Video)
-                    .map(|slide| slide.background.path.clone())
+                if matches!(item.kind, ServiceItemKind::Song(_))
+                    && let Some(path) = item
+                        .slides
+                        .first()
+                        .filter(|slide| slide.background.kind == BackgroundKind::Video)
+                        .map(|slide| slide.background.path.clone())
                 {
                     let item_index = self.service.len();
                     let task = cosmic::Task::future(async move {
-                        let url =
-                            url::Url::from_file_path(&path).expect("Should be here");
-
                         let file_name = path.file_name().expect("hope").to_string_lossy();
                         let mut output =
                             dirs::cache_dir().expect("Should have on every platform");
@@ -1874,7 +1905,7 @@ impl cosmic::Application for App {
                         output.push(file_name.to_string());
                         debug!(?output);
 
-                        match gst_video::thumbnail(&url, &mut output) {
+                        match gst_video::thumbnail_from_path(&path, &mut output) {
                             Ok(handle) => handle,
                             Err(e) => {
                                 error!("{e}");
@@ -1894,6 +1925,43 @@ impl cosmic::Application for App {
                     });
                     tasks.push(task);
                 }
+                if matches!(item.kind, ServiceItemKind::Video(_))
+                    && let Some(path) = item
+                        .slides
+                        .first()
+                        .filter(|slide| slide.background.kind == BackgroundKind::Video)
+                        .map(|slide| slide.background.path.clone())
+                {
+                    let item_index = self.service.len();
+                    let task = cosmic::Task::future(async move {
+                        let file_name = path.file_name().expect("hope").to_string_lossy();
+                        let mut output =
+                            dirs::cache_dir().expect("Should have on every platform");
+                        output.push("lumina");
+                        output.push("video_thumbnails");
+                        if !output.exists()
+                            && let Err(e) = std::fs::create_dir_all(&output)
+                        {
+                            error!("{e}");
+                        }
+                        output.push(file_name.to_string());
+                        debug!(?output);
+
+                        match gst_video::video_data(&path, &mut output) {
+                            Ok((handle, duration)) => (handle, Some(duration)),
+                            Err(e) => {
+                                error!("{e}");
+                                (Handle::from_path(path), None)
+                            }
+                        }
+                    })
+                    .map(move |(handle, duration)| {
+                        cosmic::Action::App(Message::InsertVideoMetadata((
+                            handle, duration, item_index,
+                        )))
+                    });
+                    tasks.push(task);
+                }
                 Arc::make_mut(&mut self.service).push(item);
                 self.service_drag_zones
                     .resize_with(self.service.len() + 1, Id::unique);
@@ -1904,6 +1972,32 @@ impl cosmic::Application for App {
                 };
                 self.presenter.update_items(Arc::clone(&self.service));
                 Task::batch(tasks)
+            }
+            Message::InsertVideoMetadata((handle, duration, item_index)) => {
+                if let Some(item) = Arc::make_mut(&mut self.service).get_mut(item_index) {
+                    if let Some(duration) = duration {
+                        if let ServiceItemKind::Video(video) = &mut item.kind {
+                            if video.end_time.is_none()
+                                || video.end_time.is_some_and(|end| end == 0.0)
+                            {
+                                video.end_time = Some(duration.as_secs_f32());
+                            }
+                        }
+                    }
+                    cosmic::iced::runtime::image::allocate(handle).map(
+                        move |allocation| match allocation {
+                            Ok(allocation) => cosmic::Action::App(
+                                Message::InsertThumbnail((allocation, item_index)),
+                            ),
+                            Err(e) => {
+                                error!("{e}");
+                                cosmic::Action::App(Message::None)
+                            }
+                        },
+                    )
+                } else {
+                    Task::none()
+                }
             }
             Message::InsertThumbnail((allocation, item_index)) => {
                 if let Some(item) = Arc::make_mut(&mut self.service).get_mut(item_index) {

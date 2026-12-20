@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 use std::fmt::Display;
 use std::num::NonZero;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -311,7 +311,38 @@ pub fn create_video(url: &Url, settings: &VideoSettings) -> Result<Video> {
         .map_err(VideoError::IcedVideoError)
 }
 
-pub fn thumbnail(input: &Url, output: &mut PathBuf) -> Result<Handle> {
+pub fn video_data(
+    input: impl AsRef<Path>,
+    thumbnail_output: &mut PathBuf,
+) -> Result<(Handle, Duration)> {
+    let url = Url::from_file_path(&input.as_ref()).map_err(|_| {
+        VideoError::UrlError(format!(
+            "Could not parse PathBuf: {:?} to Url",
+            input.as_ref()
+        ))
+    })?;
+    let mut video = create_video(&url, &VideoSettings::default())?;
+    let duration = video.duration();
+    let thumbnail = thumbnail(&mut video, thumbnail_output)?;
+    Ok((thumbnail, duration))
+}
+
+pub fn thumbnail_from_path(
+    input: impl AsRef<Path>,
+    output: &mut PathBuf,
+) -> Result<Handle> {
+    let url = Url::from_file_path(&input.as_ref()).map_err(|_| {
+        VideoError::UrlError(format!(
+            "Could not parse PathBuf: {:?} to Url",
+            input.as_ref()
+        ))
+    })?;
+    let mut video = create_video(&url, &VideoSettings::default())?;
+    let thumbnail = thumbnail(&mut video, output)?;
+    Ok(thumbnail)
+}
+
+pub fn thumbnail(video: &mut Video, output: &mut PathBuf) -> Result<Handle> {
     output.set_extension("png");
     if output.exists() {
         let image = image::open(&output).map_err(VideoError::ThumbnailImageError)?;
@@ -322,8 +353,6 @@ pub fn thumbnail(input: &Url, output: &mut PathBuf) -> Result<Handle> {
     debug!(?output);
 
     let thumbnails = {
-        let mut video = create_video(input, &VideoSettings::default())?;
-
         let duration = video.duration();
         //TODO: how best to decide time?
         let position = if duration.as_secs_f64() < 20.0 {
@@ -378,6 +407,7 @@ pub enum VideoError {
     GlibError(gst::glib::Error),
     ThumbnailImageError(image::ImageError),
     IOError(std::io::Error),
+    UrlError(String),
 }
 
 impl std::error::Error for VideoError {}
@@ -399,6 +429,9 @@ impl Display for VideoError {
             }
             Self::IOError(error) => {
                 write!(f, "IOError: {error}")
+            }
+            Self::UrlError(error) => {
+                write!(f, "UrlError: {error}")
             }
         }
     }
