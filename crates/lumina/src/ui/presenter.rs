@@ -1252,7 +1252,7 @@ fn metadata_label<'a>(
     ) -> Container<'_, Message, Theme> {
         element
             .apply(container)
-            .style(move |theme| {
+            .style(move |_| {
                 let background = Some(Background::Color(color.into()));
                 container::Style {
                     background,
